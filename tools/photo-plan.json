@@ -1,0 +1,100 @@
+{
+  "why": {
+    "yerevan-3": "far, flat view of the Cascade; the classic shot is Yerevan with Ararat behind it",
+    "yerevan-5": "new: Mother Armenia, one of the city's best-known landmarks",
+    "kasakh-1": "Hovhannavank small and distant; the known view is the monastery on the gorge edge",
+    "garni-3": "basalt close-up reads as abstract; the known view is the Symphony of Stones columns",
+    "geghard-2": "1600x488 strip panorama crops badly in cards; needs the classic church-under-cliffs view",
+    "aragats-3": "second Amberd church shot; Mount Aragats itself is not shown anywhere",
+    "sevan-3": "dark drone shot; replace with Sevanavank on the peninsula over blue water",
+    "dilijan-3": "a modern hotel block; Old Dilijan (Sharambeyan street) is what people know",
+    "areni-4": "exact duplicate of areni-1 (same Commons file)",
+    "tatev-3": "valley view; the Wings of Tatev cable car is not shown anywhere",
+    "tatev-4": "Halidzor village, not recognisable; needs the monastery on its cliff",
+    "jermuk-4": "Kechut reservoir strip (1600x536); swap for the mineral water gallery or the falls",
+    "gyumri-4": "grey-sky church; Vardanants Square or the Kumayri old town is more iconic",
+    "lori-5": "new: the classic Haghpat view"
+  },
+  "slots": {
+    "yerevan-3": [
+      "File:Mount_Ararat_and_the_Yerevan_skyline_in_spring_from_the_Cascade.jpg",
+      "File:Mount_Ararat_and_the_Yerevan_skyline.jpg",
+      "File:Yerevan_Armenia_with_the_backdrop_of_Mount_Ararat.JPG",
+      "File:Jerevan.jpg"
+    ],
+    "yerevan-5": [
+      "File:Mother-Armenia-Yerevan-Armenia.jpg",
+      "File:Yerevan,_Mother_Armenia_Monument,_S-75_Dvina,_Victory_Park,_Armenia.jpg",
+      "File:Mother_Armenia_Monument.JPG",
+      "File:Mayr_Hayastan.JPG"
+    ],
+    "kasakh-1": [
+      "File:Hovhannavank_along_the_Kasagh_River_canyon.jpg",
+      "File:Kasagh_Gorge_from_Saghmosavan.jpg"
+    ],
+    "garni-3": [
+      "File:Symphony_of_Stones,_Armenia.jpg",
+      "File:Basalt_columns_-_Garni_Gorge_-_Armenia.jpg",
+      "File:Sinfonía_de_las_Piedras,_valle_de_Garni,_Armenia,_2016-10-02,_DD_33.jpg",
+      "File:Garni_Gorge_Armenia_(24).JPG"
+    ],
+    "geghard-2": [
+      "File:Geghard_Monastery,_Armenia_(29620682646).jpg",
+      "File:Gerhard_Monastery,_Armenia_(29031647933).jpg",
+      "File:Gerhard_Monastery,_Armenia_(27717584853).jpg",
+      "File:Geghard_Monastery0_1.jpg"
+    ],
+    "aragats-3": [
+      "File:Aragats_mountain,_Aragatsotn,_Armenia.jpg",
+      "File:Mount_Aragats_2020-05-11.jpg",
+      "File:Lake_Kari,_Armenia_12․08․2018_(11).jpg",
+      "File:Aragats_in_snow.jpg"
+    ],
+    "sevan-3": [
+      "File:Sevan_peninsula.jpg",
+      "File:Sevan_aerial.jpg",
+      "File:Armenia._Lake_Sevan._Sevanavank_P8230612_2350.jpg",
+      "File:Lake_Sevan.jpg"
+    ],
+    "dilijan-3": [
+      "File:Sharambeyan_Street_Dilijan_Armenia.jpg",
+      "File:Sharambeyan_Dilijan.jpg",
+      "File:Old_Dilijan_Complex_(5062752571).jpg",
+      "File:Armenia._Dilijan_P8230675_2350.jpg"
+    ],
+    "areni-4": [
+      "File:Areni-1_cave_entrance.jpg",
+      "File:Hin_Areni_wine_factory.jpg",
+      "File:View_from_the_Areni-1_cave.JPG",
+      "File:Areni-1_cave_panorama.jpg"
+    ],
+    "tatev-3": [
+      "File:The_Wings_Of_Tatev_and_Tatev_Monastery_(23925883178).jpg",
+      "File:Wings_of_Tatev_Tram.jpg",
+      "File:The_Wings_Of_Tatev_(37746896872).jpg"
+    ],
+    "tatev-4": [
+      "File:Tatev_Monastery_from_a_distance.jpg",
+      "File:Tatev_Monastery.jpg",
+      "File:Armenia_Tour_2006_Tatev_Monastery_(2166062454).jpg"
+    ],
+    "jermuk-4": [
+      "File:Jermuk_mineral_water.jpg",
+      "File:Jemuk_waterfall_banner.jpg",
+      "File:1_(248)1Jermuk.jpg"
+    ],
+    "gyumri-4": [
+      "File:Gyumri_(historical_center).jpg",
+      "File:Kumayri_Gyumri.jpg",
+      "File:Monument_Vardanank_Gyumri1.jpg",
+      "File:Gyumri_Vardanants_square_banner.jpg"
+    ],
+    "lori-5": [
+      "File:Haghpat_Monastery,_Armenia_(5055714016).jpg",
+      "File:Haghbat_(Armenie).jpg",
+      "File:Haghpat_(2).jpg",
+      "File:Jahlinmarceta_haghpat2.jpg"
+    ]
+  },
+  "choose": {}
+}
