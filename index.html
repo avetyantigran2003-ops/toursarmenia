@@ -265,8 +265,12 @@ const L3 = o => o ? o[lang] : "";
 const place = id => PLACES.find(p => p.id === id);
 const tourById = id => TOURS.find(t => t.id === id);
 const num = t => TOURS.indexOf(t) + 1;
-const NETLIFY = /netlify\.app$/.test(location.hostname);
-const img = (src, w) => NETLIFY ? "/.netlify/images?url=/" + encodeURI(src) + "&w=" + w + "&fm=webp&q=72" : encodeURI(src);
+/* Photos: pre-made WebP copies in photos/webp/ (tools/make-webp.py), picked by the browser via srcset. */
+const WIDTHS = [200, 400, 800, 1200, 1600];
+const webp = (src, w) => encodeURI(src.replace(/^photos\/(.+)\.jpe?g$/i, "photos/webp/$1-" + w + ".webp"));
+const srcset = src => WIDTHS.map(w => webp(src, w) + " " + w + "w").join(", ");
+/* src = fallback width; sizes = how wide the image is drawn on screen. */
+const img = (src, w, sizes) => 'src="' + webp(src, w) + '" srcset="' + srcset(src) + '" sizes="' + sizes + '"';
 const photos = id => PH[id] || [];
 const photo = ref => { const [id, i] = ref.split(":"); return photos(id)[+i || 0] || photos(id)[0]; };
 const gm = q => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
@@ -287,8 +291,8 @@ function gallery(list) {
   if (!list.length) return '<div class="gal"><div class="slides"></div></div>';
   const many = list.length > 1;
   return '<div class="gal"><div class="slides" tabindex="0">' + list.map((p, i) =>
-    '<div class="slide"><img src="' + img(p.src, 1200) + '" alt="" ' + (i ? 'loading="lazy" ' : '') + 'decoding="async"><a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(tr("photoBy") + ": " + p.credit) + '</a></div>').join("") +
-    '</div>' + (many ? '<div class="thumbs">' + list.map((p, i) => '<button type="button" data-ti="' + i + '"' + (i ? '' : ' class="on"') + ' aria-label="' + (i + 1) + '"><img src="' + img(p.src, 200) + '" alt="" loading="lazy"></button>').join("") + '</div>' : '') + (many ? '<button type="button" class="gnav p" data-g="-1" aria-label="' + esc(tr("prev")) + '">‹</button><button type="button" class="gnav n" data-g="1" aria-label="' + esc(tr("next")) + '">›</button><span class="gcount">1 / ' + list.length + '</span>' : '') + '</div>';
+    '<div class="slide"><img ' + img(p.src, 1200, "(min-width:860px) 860px, 100vw") + ' alt="" ' + (i ? 'loading="lazy" ' : '') + 'decoding="async"><a href="' + esc(p.link) + '" target="_blank" rel="noopener">' + esc(tr("photoBy") + ": " + p.credit) + '</a></div>').join("") +
+    '</div>' + (many ? '<div class="thumbs">' + list.map((p, i) => '<button type="button" data-ti="' + i + '"' + (i ? '' : ' class="on"') + ' aria-label="' + (i + 1) + '"><img ' + img(p.src, 200, "76px") + ' alt="" loading="lazy"></button>').join("") + '</div>' : '') + (many ? '<button type="button" class="gnav p" data-g="-1" aria-label="' + esc(tr("prev")) + '">‹</button><button type="button" class="gnav n" data-g="1" aria-label="' + esc(tr("next")) + '">›</button><span class="gcount">1 / ' + list.length + '</span>' : '') + '</div>';
 }
 
 /* ---------- static text ---------- */
@@ -317,9 +321,9 @@ function tagHtml(t) { return '<div class="tags">' + t.tags.map(g => '<span class
 const CAM = '<svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function tourCard(t) {
   const p = photo(t.cover), all = tourPhotos(t), more = all.filter(x => x !== p).slice(0, 3);
-  return '<button type="button" class="tc" data-tour="' + t.id + '"><div class="pic">' + (p ? '<img src="' + img(p.src, 700) + '" alt="" loading="lazy" decoding="async">' : "") +
+  return '<button type="button" class="tc" data-tour="' + t.id + '"><div class="pic">' + (p ? '<img ' + img(p.src, 800, "(max-width:700px) 100vw, (max-width:1100px) 50vw, 390px") + ' alt="" loading="lazy" decoding="async">' : "") +
     '<span class="num">' + esc(tr("tourN").replace("{n}", num(t))) + '</span><span class="pcount">' + CAM + all.length + '</span><span class="kind">' + esc(kindLabel(t)) + "</span></div>" +
-    (more.length === 3 ? '<div class="strip">' + more.map(x => '<img src="' + img(x.src, 300) + '" alt="" loading="lazy" decoding="async">').join("") + "</div>" : "") +
+    (more.length === 3 ? '<div class="strip">' + more.map(x => '<img ' + img(x.src, 400, "(max-width:700px) 33vw, 130px") + ' alt="" loading="lazy" decoding="async">').join("") + "</div>" : "") +
     '<div class="bd"><h3>' + esc(L3(t.name)) + '</h3><span class="route">' + esc(routeText(t)) + '</span><p class="bl">' + esc(L3(t.blurb)) + "</p>" + tagHtml(t) +
     '<span class="more">' + esc(tr("open")) + " →</span></div></button>";
 }
@@ -342,7 +346,7 @@ function renderPlaces() {
   const words = norm(q).split(/\s+/).filter(Boolean);
   const list = PLACES.filter(p => words.every(w => hay(p).includes(w)));
   $("pgrid").innerHTML = list.length ? list.map(p => { const ph = photos(p.id)[0];
-    return '<button type="button" class="pc" data-place="' + p.id + '">' + (ph ? '<img src="' + img(ph.src, 600) + '" alt="" loading="lazy" decoding="async">' : "") +
+    return '<button type="button" class="pc" data-place="' + p.id + '">' + (ph ? '<img ' + img(ph.src, 800, "(max-width:560px) 100vw, (max-width:1100px) 50vw, 290px") + ' alt="" loading="lazy" decoding="async">' : "") +
       '<span class="pcount" style="left:auto;bottom:auto">' + CAM + photos(p.id).length + "</span><span><b>" + esc(L3(p.name)) + "</b><small>" + esc(L3(p.from)) + "</small></span></button>"; }).join("")
     : '<p class="empty">' + esc(tr("noResults")) + "</p>";
 }
@@ -381,7 +385,7 @@ function drawRoute(m, layer, ids, withStat) {
 }
 let big = null, bigLayer = null;
 function popupHtml(p) { const ph = photos(p.id)[0];
-  return '<div class="pop">' + (ph ? '<img src="' + img(ph.src, 480) + '" alt="">' : "") + "<div><b>" + esc(L3(p.name)) + "</b><small>" + esc(L3(p.from)) + '</small><button type="button" data-place="' + p.id + '">' + esc(tr("details")) + "</button></div></div>"; }
+  return '<div class="pop">' + (ph ? '<img ' + img(ph.src, 400, "230px") + ' alt="">' : "") + "<div><b>" + esc(L3(p.name)) + "</b><small>" + esc(L3(p.from)) + '</small><button type="button" data-place="' + p.id + '">' + esc(tr("details")) + "</button></div></div>"; }
 function renderBigMap(refit) {
   const sel = $("mapTour");
   sel.innerHTML = '<option value="">' + esc(tr("mapAll")) + "</option>" + TOURS.filter(t => !t.days).map(t => '<option value="' + t.id + '"' + (t.id === mapTour ? " selected" : "") + ">" + esc(tr("tourN").replace("{n}", num(t)) + " · " + L3(t.name)) + "</option>").join("");
@@ -423,7 +427,7 @@ function tourSheet(t) {
   else see = "<h3>" + esc(tr("see")) + '</h3><ol class="seelist">' + t.see.map(s => "<li><div><b>" + esc(L3(s)) + "</b></div></li>").join("") + "</ol>";
   const stops = t.stops.filter(i => i !== "yerevan" || t.stops.length === 1);
   const prow = "<div><h3>" + esc(tr("placesIn")) + '</h3><div class="prow">' + stops.map(i => { const p = place(i), ph = photos(i)[0];
-    return '<button type="button" class="pm" data-place="' + i + '">' + (ph ? '<img src="' + img(ph.src, 400) + '" alt="" loading="lazy">' : "") + "<span><b>" + esc(L3(p.name)) + "</b><small>" + esc(L3(p.from)) + "</small></span></button>"; }).join("") + "</div></div>";
+    return '<button type="button" class="pm" data-place="' + i + '">' + (ph ? '<img ' + img(ph.src, 400, "200px") + ' alt="" loading="lazy">' : "") + "<span><b>" + esc(L3(p.name)) + "</b><small>" + esc(L3(p.from)) + "</small></span></button>"; }).join("") + "</div></div>";
   const u = t.days ? null : gmRoute(t.stops);
   const mapBlock = "<div><h3>" + esc(tr("onMapT")) + '</h3><div class="minimap" id="mini"></div>' + (u ? '<div class="acts"><a class="btn alt" href="' + u + '" target="_blank" rel="noopener">' + esc(tr("gmRoute")) + " ↗</a></div>" : "") + "</div>";
   openSheet(gallery(gal) + '<div class="sbody"><div class="shead"><div class="meta"><span class="badge">' + esc(tr("tourN").replace("{n}", n)) + '</span><span class="badge lt">' + esc(kindLabel(t)) + "</span></div><h2>" + esc(L3(t.name)) + "</h2><p>" + esc(L3(t.blurb)) + "</p></div>" +
@@ -468,11 +472,12 @@ let heroI = 0;
 function heroCap() { const p = HERO[heroI]; if (!p) return; $("hcap").textContent = tr("photoBy") + ": " + p.credit; $("hcap").href = p.link; }
 function initHero() {
   const first = $("h0"); if (!HERO.length) return;
-  first.src = img(HERO[0].src, 1600);
+  const setHero = (im, p) => { im.sizes = "100vw"; im.srcset = srcset(p.src); im.src = webp(p.src, 1600); };
+  setHero(first, HERO[0]);
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const imgs = [first];
   setTimeout(() => {
-    HERO.slice(1).forEach(p => { const im = document.createElement("img"); im.className = "hbg"; im.alt = ""; im.decoding = "async"; im.src = img(p.src, 1600); imgs[imgs.length - 1].after(im); imgs.push(im); });
+    HERO.slice(1).forEach(p => { const im = document.createElement("img"); im.className = "hbg"; im.alt = ""; im.decoding = "async"; setHero(im, p); imgs[imgs.length - 1].after(im); imgs.push(im); });
     setInterval(() => { if (document.hidden) return; const n = (heroI + 1) % imgs.length; if (!imgs[n].complete) return;
       imgs[heroI].classList.remove("on"); heroI = n; imgs[heroI].classList.add("on"); heroCap(); }, 6000);
   }, 2500);
