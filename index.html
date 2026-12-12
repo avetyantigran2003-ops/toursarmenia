@@ -198,6 +198,8 @@ dialog.sheet::backdrop{background:rgba(15,10,6,.6)}
 .tchips{display:flex;flex-wrap:wrap;gap:8px}
 .tchips button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:44px;padding:8px 14px;font-weight:600;cursor:pointer}
 .tchips button b{color:var(--pri);margin-right:6px}
+/* Hide the badge Netlify injects on free sites: it covers the mobile bottom nav */
+#nl-badge-frame{display:none!important}
 </style>
 </head>
 <body>
