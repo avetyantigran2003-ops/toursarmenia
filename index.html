@@ -40,7 +40,7 @@ html{scroll-padding-top:76px;-webkit-text-size-adjust:100%}
 html{overflow-x:clip}@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--fb);overflow-x:clip}
 h1,h2,h3{margin:0;text-wrap:balance}p{margin:0}button{font:inherit;color:inherit}
-a{color:var(--lake)}:focus-visible{outline:3px solid var(--apri);outline-offset:2px}
+a{color:var(--lake)}:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:0 0 0 2px var(--bg)}
 .wrap{max-width:1180px;margin-inline:auto;padding-inline:max(18px,env(safe-area-inset-left))}
 img{display:block}
 /* number plate: the tour number people say when they book */
@@ -296,16 +296,27 @@ dialog.sheet::backdrop{background:rgba(20,18,18,.65)}
 .bverdict.too{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--ink)}
 .bsum .small{margin-top:10px;color:var(--muted);font-size:14px}
 @media (max-width:899px){.blay{grid-template-columns:1fr}.bright{position:static}.bpick{display:grid;grid-template-columns:1fr 1fr;gap:4px}.bpick .bclear{grid-column:1/-1}.bpick small{display:none}.bpick button{font-size:15px;padding:4px 6px 4px 4px}}
+/* accessibility: bigger touch targets, readable credit, contrast in dark mode */
+.lang button{height:44px;min-width:44px!important}
+.brand{min-height:44px}
+.brand span{overflow:hidden;text-overflow:ellipsis}
+@media (max-width:360px){.brand{font-size:16px}.bnav a{font-size:12px}}
+.bnav a{text-align:center;line-height:1.15}
+.bpick .bx{border-color:color-mix(in srgb,var(--muted) 55%,var(--line))}
+.bpick .bclear,.bcode button{min-height:44px}
+.hcap{font-size:12px;color:rgba(255,255,255,.92);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+@media (pointer:coarse){.leaflet-touch .leaflet-bar a{width:40px;height:40px;line-height:40px}.nums button{width:44px;height:44px}}
+@media (prefers-color-scheme:dark){.bpick button[aria-pressed=true] .bx,.bsum ol i{color:#14201A}.bsum ol li.home i{color:#fff}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap bar">
   <a class="brand" href="#top"><i aria-hidden="true"></i><span id="brand">Armenia Tours</span></a>
   <nav class="nav" id="nav"></nav>
-  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button><button type="button" data-lang="hy">HY</button></div>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="en" lang="en" aria-label="English">EN</button><button type="button" data-lang="ru" lang="ru" aria-label="Русский">RU</button><button type="button" data-lang="hy" lang="hy" aria-label="Հայերեն">HY</button></div>
 </div></header>
 
-<section class="hero" id="top">
+<section class="hero" id="top" aria-labelledby="heroTitle">
   <img class="hbg on" id="h0" alt="" fetchpriority="high" decoding="async">
   <div class="wrap hin">
     <h1 id="heroTitle"></h1>
@@ -604,7 +615,7 @@ function renderBigMap(refit) {
   bigLayer.clearLayers(); $("roadStat").textContent = "";
   const t = mapTour ? tourById(mapTour) : null;
   const on = t ? t.stops : PLACES.map(p => p.id);
-  L.marker(YEREVAN, { icon: pinIcon("home"), zIndexOffset: 900 }).bindTooltip(L3(place("yerevan").label), { direction: "top", offset: [0, -28], className: "lbl" }).addTo(bigLayer);
+  L.marker(YEREVAN, { icon: pinIcon("home"), zIndexOffset: 900, title: L3(place("yerevan").label) }).bindTooltip(L3(place("yerevan").label), { direction: "top", offset: [0, -28], className: "lbl" }).addTo(bigLayer);
   PLACES.filter(p => p.id !== "yerevan").forEach(p => {
     const i = t ? t.stops.filter(s => s !== "yerevan").indexOf(p.id) : -1;
     const active = !t || i > -1;
@@ -676,7 +687,7 @@ function renderBuild() {
 }
 function drawBuild(stops, city, r) {
   bLayer.clearLayers();
-  L.marker(YEREVAN, { icon: pinIcon("home", "1"), zIndexOffset: 900 }).bindTooltip(L3(place("yerevan").label), { direction: "top", offset: [0, -28], className: "lbl" }).addTo(bLayer);
+  L.marker(YEREVAN, { icon: pinIcon("home", "1"), zIndexOffset: 900, title: L3(place("yerevan").label) }).bindTooltip(L3(place("yerevan").label), { direction: "top", offset: [0, -28], className: "lbl" }).addTo(bLayer);
   PLACES.filter(p => p.id !== "yerevan").forEach(p => { const on = stops.includes(p.id);
     L.marker(p.ll, { icon: pinIcon(on ? "" : "off", on ? String(pnum(p.id)) : ""), zIndexOffset: on ? 500 : 0, title: L3(p.label) })
       .bindTooltip(L3(p.label), { direction: "top", offset: [0, -28], className: "lbl", permanent: on })
@@ -739,9 +750,9 @@ function tourSheet(t) {
     '<div class="ask"><b class="plate">' + n + "</b><span>" + esc(tr("ask")) + "</span></div>");
   if (HAS_L) setTimeout(() => {
     if (!$("mini")) return;
-    mini = makeMap($("mini"), { dragging: !L.Browser.mobile, tap: false });
+    mini = makeMap($("mini"), { dragging: !L.Browser.mobile, tap: false }); $("mini").setAttribute("role", "region"); $("mini").setAttribute("aria-label", tr("navMap"));
     const layer = L.layerGroup().addTo(mini);
-    L.marker(YEREVAN, { icon: pinIcon("home") }).addTo(layer);
+    L.marker(YEREVAN, { icon: pinIcon("home"), title: L3(place("yerevan").label) }).addTo(layer);
     stops.filter(i => i !== "yerevan").forEach((i, k) => L.marker(place(i).ll, { icon: pinIcon("", k + 1) }).bindTooltip(L3(place(i).label), { permanent: true, direction: "top", offset: [0, -28], className: "lbl" }).addTo(layer));
     if (t.days) mini.fitBounds(L.latLngBounds([YEREVAN].concat(stops.filter(i => i !== "yerevan").map(i => place(i).ll))), { padding: [30, 30] });
     else drawRoute(mini, layer, t.stops, false);
@@ -818,7 +829,9 @@ function onScroll() { let cur = "tours"; for (const [id] of SECS) if ($(id).getB
   for (const a of document.querySelectorAll("#bnav a")) a.classList.toggle("on", a.dataset.sec === cur); }
 window.addEventListener("scroll", onScroll, { passive: true });
 
-function renderAll() { renderStatic(); renderKinds(); renderTours(); renderPlaces(); renderBigMap(false); renderBuild(); onScroll(); }
+function renderAll() { renderStatic();
+  for (const [id, k] of [["bigmap", tr("mapTitle")], ["bmap", tx("buildTitle")]]) { const el = $(id); if (el) { el.setAttribute("role", "region"); el.setAttribute("aria-label", k); } }
+  renderKinds(); renderTours(); renderPlaces(); renderBigMap(false); renderBuild(); onScroll(); }
 renderAll(); initHero(); route();
 }
 </script>
