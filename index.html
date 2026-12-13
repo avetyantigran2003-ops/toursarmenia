@@ -267,6 +267,35 @@ dialog.sheet::backdrop{background:rgba(20,18,18,.65)}
 #nl-badge-frame{display:none!important}
 .plate,.nums button,.steps li::before,.seelist li::before,.tchips button b{font-variant-numeric:lining-nums}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* build your own tour */
+.blay{margin-top:24px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
+.bpick{display:flex;flex-direction:column;gap:2px}
+.bpick button{display:flex;align-items:center;gap:12px;text-align:left;border:0;background:none;border-radius:6px;padding:6px 10px 6px 6px;min-height:46px;cursor:pointer;color:var(--ink);font-weight:500;font-size:16px;line-height:1.2}
+.bpick button:hover{background:var(--tint)}
+.bpick .bx{flex:none;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:700 16px var(--fd);font-variant-numeric:lining-nums;color:var(--muted);background:var(--card)}
+.bpick button[aria-pressed=true] .bx{background:var(--green);border-color:var(--green);color:#fff}
+.bpick small{display:block;color:var(--muted);font-size:13px;font-weight:400;margin-top:1px}
+.bpick .bclear{margin-top:6px;align-self:flex-start;border:1.5px solid var(--line);border-radius:999px;min-height:40px;padding:4px 16px;font-weight:700;font-size:15px}
+.bright{position:sticky;top:76px}
+#bmap{height:min(56vh,460px);background:#EFEAE6}
+.bsum{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.bsum .hint{color:var(--muted)}
+.bcode{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+.bcode span{color:var(--muted);font-size:15px;width:100%}
+.bcode b{font:700 34px/1 var(--fd);letter-spacing:.02em;font-variant-numeric:lining-nums;color:var(--ink)}
+.bcode button{border:1.5px solid var(--line);background:var(--card);border-radius:999px;min-height:40px;padding:4px 16px;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink)}
+.bsum ol{margin:0 0 12px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center}
+.bsum ol li{display:flex;align-items:center;gap:6px;font-weight:500}
+.bsum ol li+li::before{content:"→";color:var(--muted);margin-right:4px}
+.bsum ol i{font:700 13px/22px var(--fd);font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;text-align:center;font-variant-numeric:lining-nums}
+.bsum ol li.home i{background:#9E1B32}
+.btot{font:700 24px var(--fd);margin-bottom:4px}
+.bsum .facts{color:var(--muted);font-size:15px}
+.bverdict{margin-top:10px;padding:10px 14px;border-radius:8px;font-weight:500;background:color-mix(in srgb,var(--green) 14%,transparent)}
+.bverdict.long{background:color-mix(in srgb,var(--apri) 22%,transparent)}
+.bverdict.too{background:color-mix(in srgb,var(--pri) 14%,transparent);color:var(--ink)}
+.bsum .small{margin-top:10px;color:var(--muted);font-size:14px}
+@media (max-width:899px){.blay{grid-template-columns:1fr}.bright{position:static}.bpick{display:grid;grid-template-columns:1fr 1fr;gap:4px}.bpick .bclear{grid-column:1/-1}.bpick small{display:none}.bpick button{font-size:15px;padding:4px 6px 4px 4px}}
 </style>
 </head>
 <body>
@@ -304,6 +333,16 @@ dialog.sheet::backdrop{background:rgba(20,18,18,.65)}
       <div class="mapbox"><div id="bigmap"></div></div>
     </div>
     <p class="roadstat" id="roadStat" aria-live="polite"></p>
+  </section>
+  <section class="block wrap" id="build">
+    <h2 id="buildTitle"></h2><p class="sub" id="buildSub"></p>
+    <div class="blay">
+      <div class="bpick" id="bpick" role="group"></div>
+      <div class="bright">
+        <div class="mapbox"><div id="bmap"></div></div>
+        <div class="bsum" id="bsum" aria-live="polite"></div>
+      </div>
+    </div>
   </section>
   <section class="block" id="how">
     <h2 id="howTitle"></h2>
@@ -355,14 +394,28 @@ const ICON = {
   tours:'<svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-6h4v6"/></svg>',
   places:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
   map:'<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+  build:'<svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h6a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h6"/></svg>',
   how:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/></svg>'};
 /* Contact details: the block is hidden while all are empty; a missing one shows a dashed "to be added" box. */
 const CONTACT = { address: "", phone: "", whatsapp: "", telegram: "", hours: "" };
 const X = {
-  en: { pick: "Pick a tour by its number", contactTitle: "Where to find us", address: "Address", phone: "Phone", whatsapp: "WhatsApp", telegram: "Telegram", hours: "Opening hours", todo: "to be added" },
-  ru: { pick: "Выберите тур по номеру", contactTitle: "Где нас найти", address: "Адрес", phone: "Телефон", whatsapp: "WhatsApp", telegram: "Telegram", hours: "Часы работы", todo: "будет добавлено" },
-  hy: { pick: "Ընտրեք տուրը ըստ համարի", contactTitle: "Որտեղ գտնել մեզ", address: "Հասցե", phone: "Հեռախոս", whatsapp: "WhatsApp", telegram: "Telegram", hours: "Աշխատանքային ժամեր", todo: "կավելացվի" } };
+  en: { navBuild: "Your tour", buildTitle: "Build your own tour", buildSub: "Tick the places you'd like to see. We put them in a sensible order from Yerevan, show the route and estimate the time. Then show us the code, or a screenshot.",
+    bHint: "Tick at least one place to start.", bCode: "Your tour code", bTotal: "About {n} h in total", bDrive: "Driving about {t}, {km} km", bVisit: "at the places about {t}", bLunch: "with a lunch break",
+    bOk: "Fits in one day.", bLong: "A long day. It helps to start early.", bToo: "Too much for one day. Plan about {d} days, or remove a place.", bClear: "Clear", bCopy: "Copy code", bCopied: "Copied",
+    bShow: "Show us this code, or take a screenshot.", bEst: "Times are estimates. The real day depends on stops, weather and roads.",
+    pick: "Pick a tour by its number", contactTitle: "Where to find us", address: "Address", phone: "Phone", whatsapp: "WhatsApp", telegram: "Telegram", hours: "Opening hours", todo: "to be added" },
+  ru: { navBuild: "Свой тур", buildTitle: "Соберите свой тур", buildSub: "Отметьте места, которые хотите увидеть. Мы выстроим удобный маршрут из Еревана, покажем его на карте и прикинем время. Потом покажите нам код или скриншот.",
+    bHint: "Отметьте хотя бы одно место.", bCode: "Код вашего тура", bTotal: "Всего около {n} ч", bDrive: "В дороге около {t}, {km} км", bVisit: "на местах около {t}", bLunch: "с перерывом на обед",
+    bOk: "Укладывается в один день.", bLong: "Длинный день, лучше выехать пораньше.", bToo: "Слишком много для одного дня. Рассчитывайте примерно на {d} дн. или уберите место.", bClear: "Сбросить", bCopy: "Скопировать код", bCopied: "Скопировано",
+    bShow: "Покажите нам этот код или сделайте скриншот.", bEst: "Время примерное: всё зависит от остановок, погоды и дорог.",
+    pick: "Выберите тур по номеру", contactTitle: "Где нас найти", address: "Адрес", phone: "Телефон", whatsapp: "WhatsApp", telegram: "Telegram", hours: "Часы работы", todo: "будет добавлено" },
+  hy: { navBuild: "Ձեր տուրը", buildTitle: "Կազմեք ձեր տուրը", buildSub: "Նշեք այն վայրերը, որոնք ուզում եք տեսնել։ Մենք դրանք կդասավորենք հարմար երթուղով՝ Երևանից, ցույց կտանք քարտեզի վրա և կհաշվենք ժամանակը։ Հետո ցույց տվեք մեզ կոդը կամ սքրինշոթը։",
+    bHint: "Նշեք առնվազն մեկ վայր։", bCode: "Ձեր տուրի կոդը", bTotal: "Ընդհանուր մոտ {n} ժ", bDrive: "Ճանապարհին մոտ {t}, {km} կմ", bVisit: "վայրերում մոտ {t}", bLunch: "ճաշի ընդմիջումով",
+    bOk: "Տեղավորվում է մեկ օրում։", bLong: "Երկար օր է, ավելի լավ է շուտ մեկնել։", bToo: "Շատ է մեկ օրվա համար։ Պլանավորեք մոտ {d} օր կամ հանեք որևէ վայր։", bClear: "Մաքրել", bCopy: "Պատճենել կոդը", bCopied: "Պատճենված է",
+    bShow: "Ցույց տվեք մեզ այս կոդը կամ արեք սքրինշոթ։", bEst: "Ժամանակը մոտավոր է՝ կախված կանգառներից, եղանակից և ճանապարհներից։",
+    pick: "Ընտրեք տուրը ըստ համարի", contactTitle: "Որտեղ գտնել մեզ", address: "Հասցե", phone: "Հեռախոս", whatsapp: "WhatsApp", telegram: "Telegram", hours: "Աշխատանքային ժամեր", todo: "կավելացվի" } };
 const tx = k => X[lang][k];
+for (const l of LANGS) T[l].navBuild = X[l].navBuild;
 function contactLink(k, v) {
   if (k === "phone") return '<a href="tel:' + esc(v.replace(/[^+\d]/g, "")) + '">' + esc(v) + "</a>";
   if (k === "whatsapp") return '<a href="https://wa.me/' + esc(v.replace(/\D/g, "")) + '" target="_blank" rel="noopener">' + esc(v) + "</a>";
@@ -370,7 +423,7 @@ function contactLink(k, v) {
   return esc(v);
 }
 const plate = (t, cls) => '<span class="' + (cls || "plate") + '" aria-hidden="true">' + num(t) + '</span><span class="vh">' + esc(tr("tourN").replace("{n}", num(t))) + "</span>";
-const SECS = [["tours","navTours"],["places","navPlaces"],["map","navMap"],["how","navHow"]];
+const SECS = [["tours","navTours"],["places","navPlaces"],["map","navMap"],["build","navBuild"],["how","navHow"]];
 let kind = "all", q = "", mapTour = "";
 
 /* things to do: from each place, gathered for a tour */
@@ -391,6 +444,7 @@ function gallery(list) {
 /* ---------- static text ---------- */
 function renderStatic() {
   document.documentElement.lang = lang;
+  for (const k of ["buildTitle","buildSub"]) $(k).textContent = tx(k);
   for (const k of ["brand","heroTitle","heroSub","toursTitle","toursSub","placesTitle","placesSub","mapTitle","mapSub","howTitle","faqTitle","multiNote"]) $(k).textContent = tr(k);
   document.title = tr("brand") + " · " + tr("heroTitle");
   $("stat").innerHTML = "<p>" + esc(tx("pick")) + '</p><div class="nums">' + TOURS.map(t => '<button type="button" data-tour="' + t.id + '" title="' + esc(tr("tourN").replace("{n}", num(t)) + ": " + L3(t.name)) + '">' + num(t) + "</button>").join("") + "</div>";
@@ -562,6 +616,99 @@ function renderBigMap(refit) {
   else if (refit) big.fitBounds([[38.85, 43.45], [41.3, 46.6]]);
 }
 
+/* ---------- build your own tour ---------- */
+/* Hours spent at each place (our estimate), used with driving time for the total. */
+const STAY = { yerevan: 3, echmiadzin: 1.5, kasakh: 1, garni: 1.5, geghard: 1, aragats: 2, khorvirap: 1, sevan: 1.5, tsaghkadzor: 1.5, dilijan: 2, areni: 1.5, noravank: 1, jermuk: 2, tatev: 3, gyumri: 2.5, lori: 4 };
+const pnum = id => PLACES.findIndex(p => p.id === id) + 1;
+let bsel = [], bmap = null, bLayer = null, bTok = 0;
+function km(a, b) { const r = Math.PI / 180, dl = (b[0] - a[0]) * r, dn = (b[1] - a[1]) * r;
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dn / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); }
+const loopKm = ids => { const pts = [YEREVAN, ...ids.map(i => place(i).ll), YEREVAN]; let d = 0; for (let k = 1; k < pts.length; k++) d += km(pts[k - 1], pts[k]); return d; };
+/* Best round trip from Yerevan: every order for up to 8 stops, otherwise nearest neighbour. */
+function bOrder(ids) {
+  if (ids.length < 2) return ids.slice();
+  if (ids.length <= 8) { let best = null, bd = 1e9;
+    const perm = (a, k) => { if (k === a.length) { const d = loopKm(a); if (d < bd) { bd = d; best = a.slice(); } return; }
+      for (let j = k; j < a.length; j++) { [a[k], a[j]] = [a[j], a[k]]; perm(a, k + 1); [a[k], a[j]] = [a[j], a[k]]; } };
+    perm(ids.slice(), 0); return best; }
+  const left = ids.slice(), out = []; let cur = YEREVAN;
+  while (left.length) { left.sort((a, b) => km(cur, place(a).ll) - km(cur, place(b).ll)); const n = left.shift(); out.push(n); cur = place(n).ll; }
+  return out;
+}
+function loopRoad(ids, cb) {
+  const pts = [YEREVAN, ...ids.map(i => place(i).ll), YEREVAN];
+  const key = "loop:" + pts.map(p => p[1].toFixed(4) + "," + p[0].toFixed(4)).join(";");
+  if (!roadCache[key]) try { const c = JSON.parse(localStorage.getItem("road:" + key)); if (c && c.line) roadCache[key] = c; } catch (e) {}
+  if (roadCache[key]) return cb(roadCache[key]);
+  fetch("https://router.project-osrm.org/route/v1/driving/" + key.slice(5) + "?overview=full&geometries=geojson").then(r => r.json()).then(j => {
+    if (!j.routes || !j.routes[0]) return;
+    const r = j.routes[0]; roadCache[key] = { line: r.geometry.coordinates.map(c => [+c[1].toFixed(5), +c[0].toFixed(5)]), km: r.distance / 1000, sec: r.duration };
+    try { localStorage.setItem("road:" + key, JSON.stringify(roadCache[key])); } catch (e) {} cb(roadCache[key]);
+  }).catch(() => {});
+}
+const hrsTxt = h => { const m = Math.round(h * 2) / 2; return String(m).replace(".", lang === "en" ? "." : ","); };
+function bCodeOf(stops) { return "C-" + stops.map(pnum).join("-"); }
+function renderBuild() {
+  $("bpick").innerHTML = PLACES.map(p => '<button type="button" data-bp="' + p.id + '" aria-pressed="' + bsel.includes(p.id) + '"><span class="bx">' + pnum(p.id) + "</span><span>" + esc(L3(p.label)) + "<small>" + esc(L3(p.from)) + "</small></span></button>").join("") +
+    (bsel.length ? '<button type="button" class="bclear" data-bclear="1">' + esc(tx("bClear")) + "</button>" : "");
+  const city = bsel.includes("yerevan"), stops = bOrder(bsel.filter(i => i !== "yerevan"));
+  if (bmap) drawBuild(stops, city);
+  if (!bsel.length) { $("bsum").innerHTML = '<p class="hint">' + esc(tx("bHint")) + "</p>"; return; }
+  const code = bCodeOf((city ? ["yerevan"] : []).concat(stops));
+  const stay = bsel.reduce((a, i) => a + (STAY[i] || 1), 0);
+  const est = { km: loopKm(stops) * 1.3, h: loopKm(stops) * 1.3 / 50 };
+  const paint = r => {
+    const drive = stops.length ? (r ? r.sec / 3600 * 1.15 : est.h) : 0, dist = stops.length ? (r ? r.km : est.km) : 0;
+    let total = drive + stay; const lunch = total > 6; if (lunch) total += 1;
+    const days = Math.ceil(total / 9);
+    const v = total <= 10 ? ["", tx("bOk")] : total <= 12.5 ? ["long", tx("bLong")] : ["too", tx("bToo").replace("{d}", days)];
+    const homeLi = '<li class="home"><i>1</i>' + esc(L3(place("yerevan").label)) + "</li>";
+    $("bsum").innerHTML = '<div class="bcode"><span>' + esc(tx("bCode")) + "</span><b>" + code + '</b><button type="button" data-bcopy="' + code + '">' + esc(tx("bCopy")) + "</button></div>" +
+      "<ol>" + homeLi + stops.map(i => "<li><i>" + pnum(i) + "</i>" + esc(L3(place(i).label)) + "</li>").join("") + (stops.length ? homeLi : "") + "</ol>" +
+      '<p class="btot">' + esc(tx("bTotal").replace("{n}", hrsTxt(total))) + "</p>" +
+      '<p class="facts">' + esc([stops.length ? tx("bDrive").replace("{t}", fmtTime(drive * 3600)).replace("{km}", Math.round(dist)) : "", tx("bVisit").replace("{t}", fmtTime(stay * 3600)) + (lunch ? ", " + tx("bLunch") : "")].filter(Boolean).join(", ").replace(/^./, c => c.toUpperCase())) + "</p>" +
+      '<p class="bverdict ' + v[0] + '">' + esc(v[1]) + "</p>" +
+      '<p class="small">' + esc(tx("bShow")) + " " + esc(tx("bEst")) + "</p>";
+  };
+  paint(null);
+  const tok = ++bTok;
+  if (stops.length) loopRoad(stops, r => { if (tok === bTok) { paint(r); if (bmap) drawBuild(stops, city, r); } });
+}
+function drawBuild(stops, city, r) {
+  bLayer.clearLayers();
+  L.marker(YEREVAN, { icon: pinIcon("home", "1"), zIndexOffset: 900 }).bindTooltip(L3(place("yerevan").label), { direction: "top", offset: [0, -28], className: "lbl" }).addTo(bLayer);
+  PLACES.filter(p => p.id !== "yerevan").forEach(p => { const on = stops.includes(p.id);
+    L.marker(p.ll, { icon: pinIcon(on ? "" : "off", on ? String(pnum(p.id)) : ""), zIndexOffset: on ? 500 : 0, title: L3(p.label) })
+      .bindTooltip(L3(p.label), { direction: "top", offset: [0, -28], className: "lbl", permanent: on })
+      .on("click", () => bToggle(p.id)).addTo(bLayer); });
+  if (!stops.length) return;
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--pri").trim() || "#9E1B32";
+  const pts = [YEREVAN, ...stops.map(i => place(i).ll), YEREVAN];
+  if (r) L.polyline(r.line, { color, weight: 5, opacity: .85 }).addTo(bLayer);
+  else L.polyline(pts, { color, weight: 3, opacity: .6, dashArray: "6 8" }).addTo(bLayer);
+  if (!r) bmap.fitBounds(L.latLngBounds(pts), { padding: [40, 40], maxZoom: 10 });
+}
+function bToggle(id) {
+  bsel = bsel.includes(id) ? bsel.filter(i => i !== id) : bsel.concat(id);
+  bSaveHash(); renderBuild();
+}
+function bSaveHash() {
+  const city = bsel.includes("yerevan"), stops = bOrder(bsel.filter(i => i !== "yerevan"));
+  const h = bsel.length ? "#build-" + (city ? ["yerevan"] : []).concat(stops).map(pnum).join("-") : "#build";
+  history.replaceState(null, "", location.pathname + location.search + h);
+}
+function initBuildMap() {
+  if (bmap || !HAS_L) { if (!HAS_L) $("bmap").innerHTML = '<p class="mapfail">' + esc(tr("mapFail")) + "</p>"; return; }
+  bmap = makeMap($("bmap")); bLayer = L.layerGroup().addTo(bmap); renderBuild();
+}
+if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); initBuildMap(); } }, { rootMargin: "400px" }); io.observe($("bmap")); }
+else setTimeout(initBuildMap, 1500);
+$("bpick").addEventListener("click", e => { const c = e.target.closest("[data-bclear]"); if (c) { bsel = []; bSaveHash(); renderBuild(); return; }
+  const b = e.target.closest("[data-bp]"); if (b) bToggle(b.dataset.bp); });
+$("bsum").addEventListener("click", e => { const b = e.target.closest("[data-bcopy]"); if (!b) return;
+  const done = () => { b.textContent = tx("bCopied"); setTimeout(() => { b.textContent = tx("bCopy"); }, 1600); };
+  if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.bcopy).then(done, () => {}); });
+
 /* ---------- sheets: tour and place ---------- */
 let mini = null;
 function openSheet(html) {
@@ -616,6 +763,10 @@ function route() {
   let m;
   if ((m = /^tour-([\w-]+)$/.exec(h)) && tourById(m[1])) tourSheet(tourById(m[1]));
   else if ((m = /^place-([\w-]+)$/.exec(h)) && place(m[1])) placeSheet(place(m[1]));
+  else if ((m = /^build((?:-\d+)*)$/.exec(h))) { const ids = m[1].split("-").filter(Boolean).map(n => (PLACES[+n - 1] || {}).id).filter(Boolean);
+    if (ids.length) { bsel = ids.filter((x, k, a) => a.indexOf(x) === k); renderBuild(); }
+    if ($("dlg").open) { if (mini) { mini.remove(); mini = null; } $("dlg").close(); }
+    setTimeout(() => $("build").scrollIntoView(), 50); }
   else if ($("dlg").open) { if (mini) { mini.remove(); mini = null; } $("dlg").close(); }
 }
 let opened = false;
@@ -667,7 +818,7 @@ function onScroll() { let cur = "tours"; for (const [id] of SECS) if ($(id).getB
   for (const a of document.querySelectorAll("#bnav a")) a.classList.toggle("on", a.dataset.sec === cur); }
 window.addEventListener("scroll", onScroll, { passive: true });
 
-function renderAll() { renderStatic(); renderKinds(); renderTours(); renderPlaces(); renderBigMap(false); onScroll(); }
+function renderAll() { renderStatic(); renderKinds(); renderTours(); renderPlaces(); renderBigMap(false); renderBuild(); onScroll(); }
 renderAll(); initHero(); route();
 }
 </script>
